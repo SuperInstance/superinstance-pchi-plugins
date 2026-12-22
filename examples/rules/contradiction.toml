@@ -1,0 +1,26 @@
+# Does not compile, on purpose. Two people each wrote a sensible rule; together they lock the show out of its finale.
+#   si-pchi compile-rules examples/rules/contradiction.toml --out never-written.only-pchi
+name = "A contradiction"
+
+[[variable]]
+name = "entering"
+path = "show.entering"
+values = ["OPENING", "FINALE"]
+
+[[variable]]
+name = "crew"
+path = "readiness.stage_crew"
+
+# From the lighting desk.
+[[invariant]]
+id = "crew-in-place"
+when = "entering == FINALE"
+require = "crew == ready"
+message = "FINALE needs the crew in place"
+
+# From the safety officer, who wants the stage empty for pyro.
+[[invariant]]
+id = "stage-clear"
+when = "entering == FINALE"
+require = "crew in {not_ready, offline}"
+message = "Nobody on stage in FINALE"

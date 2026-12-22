@@ -1,0 +1,29 @@
+# Photosensitive safety: a hard limit on strobe rate, and a warning well before it.
+#   si-pchi compile-rules examples/rules/strobe-safety.toml --out strobe.only-pchi
+name = "Strobe safety"
+
+[[variable]]
+name = "rate"
+path = "strobe.rate_hz"
+
+[[variable]]
+name = "brightness"
+path = "strobe.brightness"
+
+[[invariant]]
+id = "strobe-limit"
+require = "rate <= 3"
+message = "Strobe faster than 3 Hz"
+
+# A bright strobe gets a lower limit than a dim one.
+[[invariant]]
+id = "bright-strobe"
+when = "brightness > 0.8"
+require = "rate <= 2"
+message = "Bright strobe faster than 2 Hz"
+
+[[invariant]]
+id = "strobe-near-limit"
+require = "not (rate > 2.5 and rate <= 3)"
+on_violation = "escalate"
+message = "Strobe is close to the 3 Hz limit"

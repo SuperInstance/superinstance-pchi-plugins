@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PCHI quilt companion</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header>
+    <h1 id="show">PCHI</h1>
+    <dl id="facts"></dl>
+    <p id="link" role="status"></p>
+  </header>
+  <main>
+    <section id="stage" aria-label="Show canvas">
+      <canvas id="c" tabindex="0" aria-describedby="hint"></canvas>
+      <p id="empty" hidden></p>
+      <div id="tools"><button id="fit" type="button">Fit to view</button><span id="hint">Drag to pan, scroll to zoom, arrow keys to move between cells</span></div>
+      <div id="tip" role="tooltip" hidden></div>
+    </section>
+    <aside>
+      <section id="detail" aria-live="polite"></section>
+      <section>
+        <h2 id="log-title">Governance log</h2>
+        <p id="chain"></p>
+        <ol id="log"></ol>
+      </section>
+      <details><summary>Everything on the canvas, as a table</summary><table id="table"></table></details>
+    </aside>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

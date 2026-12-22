@@ -1,0 +1,28 @@
+[package]
+name = "pchi-constraint-compiler"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Compiles constraint-theory-core invariant specs into .only-pchi rule files for primeswarm-pchi"
+
+[[bin]]
+name = "si-pchi"
+path = "src/main.rs"
+
+[dependencies]
+# Both pinned by commit. PCHI is linked for its own parser, evaluator and message types, so what is
+# tested here is what the conductor runs. Nothing in it is modified.
+constraint-theory-core = { git = "https://github.com/SuperInstance/constraint-theory-core", rev = "8c9ab9a87e744c321b473e567ec6136ab7c59e3a" }
+primeswarm-pchi = { git = "https://github.com/vdmo/pchi-studio", rev = "1299bede7c8c031c4c922daefd18b345cb0cd726" }
+pchi-schema = { git = "https://github.com/vdmo/pchi-studio", rev = "1299bede7c8c031c4c922daefd18b345cb0cd726" }
+anyhow = "1"
+chrono = "0.4"
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+toml = "0.8"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt"] }

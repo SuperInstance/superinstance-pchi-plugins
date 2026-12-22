@@ -1,0 +1,47 @@
+# Scenes that need lasers may only be entered when the people responsible have said so.
+#   si-pchi compile-rules examples/rules/laser-show.toml --out laser.only-pchi
+name = "Laser show"
+
+[[variable]]
+name = "entering"
+path = "show.entering"
+values = ["DOORS", "OPENING", "LASER_ACT", "FINALE", "HOUSE_LIGHTS"]
+
+[[variable]]
+name = "lasers"
+path = "readiness.lasers"
+
+[[variable]]
+name = "haze"
+path = "readiness.haze"
+
+[[variable]]
+name = "security"
+path = "readiness.security"
+
+[[variable]]
+name = "power"
+path = "laser.power_pct"
+
+# Silence is not consent: a department that never reported reads as "unknown", which is not ready.
+[[invariant]]
+id = "lasers-cleared"
+when = "entering in {LASER_ACT, FINALE}"
+require = "lasers == ready and security == ready"
+message = "Laser scenes need lasers and security ready"
+
+[[invariant]]
+id = "beams-visible"
+when = "entering == LASER_ACT"
+require = "haze in {ready, degraded}"
+message = "No haze, no beams: LASER_ACT would be an empty stage"
+
+[[invariant]]
+id = "laser-power"
+require = "power in [0, 60]"
+message = "Laser power outside what this venue was signed off for"
+
+[[trigger]]
+id = "laser-cooldown"
+when = "power > 50"
+evolve = ["laser", "cooldown_reminder"]

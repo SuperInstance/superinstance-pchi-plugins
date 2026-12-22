@@ -1,0 +1,15 @@
+# On a machine the show operators cannot write to. The conductor listens on localhost only, so bring its port here first,
+# for example with: ssh -N -L 3000:127.0.0.1:3000 foh
+[Unit]
+Description=PCHI governance witness
+After=network-online.target
+
+[Service]
+User=pchi-witness
+EnvironmentFile=/etc/pchi/witness.env
+StateDirectory=pchi-witness
+ExecStart=/opt/pchi-plugins/bin/pchi-agent-mcp witness --conductor http://127.0.0.1:3000 --out /var/lib/pchi-witness/show.jsonl
+Restart=on-abnormal
+
+[Install]
+WantedBy=multi-user.target

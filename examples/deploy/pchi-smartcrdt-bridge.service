@@ -1,0 +1,17 @@
+# /etc/systemd/system/pchi-smartcrdt-bridge.service
+# Secrets go in /etc/pchi/bridge.env (chmod 600): PCHI_BRIDGE_SECRET=... and PCHI_DASHBOARD_PASSWORD=...
+[Unit]
+Description=PCHI show-state bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pchi
+EnvironmentFile=/etc/pchi/bridge.env
+StateDirectory=pchi-bridge
+ExecStart=/opt/pchi-plugins/bin/pchi-smartcrdt-bridge --node %H --session tour --log-dir /var/lib/pchi-bridge --listen 0.0.0.0:8899 --peer backup.local:8899
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

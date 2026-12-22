@@ -1,0 +1,62 @@
+# What must always hold at this venue. Compile it with:
+#   si-pchi compile-rules examples/venue.toml --out ./venue-rules.only-pchi
+name = "Demo venue"
+
+[[variable]]
+name = "curl"
+path = "tentacle_system.total_curl"
+
+[[variable]]
+name = "speed"
+path = "tentacle_system.animation_speed"
+
+[[variable]]
+name = "strobe"
+path = "strobe.rate_hz"
+
+[[variable]]
+name = "bpm"
+path = "musical_context.bpm"
+
+[[variable]]
+name = "kick"
+path = "musical_context.kick"
+
+[[variable]]
+name = "entering"
+path = "show.entering"
+values = ["PRESHOW", "BUILD", "DROP", "FINALE"]
+
+[[variable]]
+name = "lasers"
+path = "readiness.lasers"
+
+[[variable]]
+name = "visuals"
+path = "readiness.visuals"
+
+[[invariant]]
+id = "curl-limit"
+require = "curl <= 4.0"
+message = "Tentacle curl exceeds harmonic threshold"
+
+[[invariant]]
+id = "speed-limit"
+require = "speed in [0, 2]"
+message = "Animation speed outside the safe range"
+
+[[invariant]]
+id = "strobe-limit"
+require = "strobe <= 3"
+message = "Strobe faster than 3 Hz"
+
+[[invariant]]
+id = "finale-needs-lasers"
+when = "entering == FINALE"
+require = "lasers == ready and visuals in {ready, degraded}"
+message = "FINALE needs lasers ready and visuals at least degraded"
+
+[[trigger]]
+id = "peak"
+when = "bpm > 120 and kick"
+evolve = ["kraken_main", "peak_state"]

@@ -1,0 +1,18 @@
+{
+  "name": "pchi-quilt-companion",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "vite build --ssr src/fabric.test.ts --outDir node_modules/.cache/test --logLevel error && node node_modules/.cache/test/fabric.test.js"
+  },
+  "dependencies": {
+    "quilt-canvas": "git+https://github.com/SuperInstance/quilt-canvas.git#9175a2a1f1531a5bfb59fdb9afc00717c697f32d"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

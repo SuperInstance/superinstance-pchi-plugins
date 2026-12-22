@@ -1,0 +1,9 @@
+/.demo/
+/target/
+node_modules/
+__pycache__/
+*.egg-info/
+/governance-exports/
+/smartcrdt-log/
+*.only-pchi
+*.only-pchi.map.json
