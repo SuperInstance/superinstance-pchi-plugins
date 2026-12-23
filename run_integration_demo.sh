@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 PCHI_REV=1299bede7c8c031c4c922daefd18b345cb0cd726
-PINCHER_REV=cd63d1c55aa81346f812050d3f56550581462de1
+PINCHER_REV=dbfb527848266b76f5ac5d4437f62c95e4d76543
 W="$PWD/.demo"
 mkdir -p "$W"
 

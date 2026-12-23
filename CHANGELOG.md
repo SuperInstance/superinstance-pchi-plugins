@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Newer pinned commits of cudaclaw and pincher. Both now pass their own CI. Nothing changes for a show.
+
 ## 0.2.0
 
 - **Governance witness**: `pchi-agent-mcp witness` keeps a second record of a chain during the show, and `post-show --witness`

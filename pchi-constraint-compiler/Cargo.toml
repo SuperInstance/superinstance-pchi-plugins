@@ -1,6 +1,6 @@
 [package]
 name = "pchi-constraint-compiler"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 license = "MIT"
 description = "Compiles constraint-theory-core invariant specs into .only-pchi rule files for primeswarm-pchi"

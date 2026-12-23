@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "superinstance-pchi-plugins"
-version = "0.2.0"
+version = "0.2.1"
 description = "SuperInstance components for an unmodified vdmo/pchi-studio"
 requires-python = ">=3.10"
 license = {text = "MIT"}
@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-cudaclaw = ["cudaclaw @ git+https://github.com/SuperInstance/cudaclaw@a6fab21b22e37808fc1d0aed74f08063bb92b4a7"]
+cudaclaw = ["cudaclaw @ git+https://github.com/SuperInstance/cudaclaw@f358894d4c4e62647b5e69a8777b58b2792145a0"]
 dev = ["pytest>=8", "superinstance-pchi-plugins[cudaclaw]"]
 
 [project.scripts]
