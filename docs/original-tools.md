@@ -78,7 +78,7 @@ read [which is which](https://github.com/SuperInstance/SmartCRDT#what-is-ready-a
 **<https://github.com/SuperInstance/constraint-theory-core>** · MIT · [guide](https://github.com/SuperInstance/constraint-theory-core#install)
 
 ```bash
-cargo add --git https://github.com/SuperInstance/constraint-theory-core constraint-theory-core
+cargo add constraint-theory-core@0.1.1
 ```
 
 ```rust
@@ -93,9 +93,6 @@ let day = ConstraintProblem::new(
 let plan = solve_bt_mac(&day).expect("there is one way");
 assert_eq!((plan[&0], plan[&1], plan[&2]), (1, 2, 3));
 ```
-
-Take it from the repository if you want the solvers. Version 0.1.0 on crates.io is older than
-[a fix](https://github.com/SuperInstance/constraint-theory-core/pull/4) to problems that were called unsolvable and were not.
 
 Its main subject is another one: mapping a direction to an exact point, so that two machines get the same answer. The plugins do not use that.
 
