@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "superinstance-pchi-plugins"
 version = "0.3.0"
 description = "SuperInstance components for an unmodified vdmo/pchi-studio"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
 dependencies = [
   "aiohttp>=3.9",
   "pynacl>=1.5",  # used by PCHI's scripts/verify_governance_chain.py
@@ -26,7 +26,8 @@ pchi-agent-mcp = "pchi_agent_mcp.cli:main"
 pchi-quilt-companion = "pchi_quilt_companion.server:main"
 
 [tool.setuptools]
-packages = ["pchi_common", "pchi_smartcrdt_bridge", "pchi_agent_mcp", "pchi_quilt_companion"]
+packages = ["pchi_common", "pchi_smartcrdt_bridge", "pchi_agent_mcp", "pchi_quilt_companion",
+            "pchi_quilt_companion.web", "pchi_quilt_companion.web.assets"]
 
 [tool.setuptools.package-dir]
 pchi_common = "pchi-common/pchi_common"
@@ -35,7 +36,8 @@ pchi_agent_mcp = "pchi-agent-mcp-adapter/pchi_agent_mcp"
 pchi_quilt_companion = "pchi-quilt-companion/pchi_quilt_companion"
 
 [tool.setuptools.package-data]
-pchi_quilt_companion = ["web/**/*"]
+"pchi_quilt_companion.web" = ["*"]
+"pchi_quilt_companion.web.assets" = ["*"]
 
 [tool.pytest.ini_options]
 testpaths = ["pchi-smartcrdt-bridge/tests", "pchi-agent-mcp-adapter/tests", "pchi-quilt-companion/tests", "examples"]

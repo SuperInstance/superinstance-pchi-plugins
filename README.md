@@ -1,5 +1,7 @@
 # SuperInstance plugins for PCHI Studio
 
+[![CI](https://github.com/SuperInstance/superinstance-pchi-plugins/actions/workflows/ci.yml/badge.svg)](https://github.com/SuperInstance/superinstance-pchi-plugins/actions/workflows/ci.yml)
+
 [PCHI Studio](https://github.com/vdmo/pchi-studio) runs live shows: scenes, cues, departments, and rules that can refuse an unsafe change. These
 plugins add to it **without modifying it**.
 
