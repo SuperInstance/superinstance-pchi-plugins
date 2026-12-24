@@ -39,7 +39,7 @@ It has no route that changes anything, and sends the conductor nothing but GETs.
 
 ## Changing it
 
-The page is TypeScript on [quilt-canvas](https://github.com/SuperInstance/quilt-canvas). `src/fabric.ts` decides what is on the canvas, `src/main.ts`
+The page is TypeScript on a copy of [quilt-canvas](https://github.com/SuperInstance/quilt-canvas) in `src/quilt/`. `src/fabric.ts` decides what is on the canvas, `src/main.ts`
 draws it.
 
 ```bash

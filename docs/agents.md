@@ -23,16 +23,16 @@ pchi-agent-mcp teach "bring the intro lights in later" \
 pchi-agent-mcp run "bring the intro lights in later"
 ```
 
-`--agent pincher` (the default for `teach`) uses pincher's reflex store. `--agent cudaclaw` keeps the phrases in a JSON file you can read and
-edit, and needs only `pip install 'superinstance-pchi-plugins[cudaclaw]'`.
+The phrases are in `pchi-goals.json`, which you can read and edit. Asking in slightly other words works too. If no phrase is close, or two are
+about equally close, nothing is proposed. Words are compared and not meaning: "delay the lamps" will not find "bring the lights in later".
 
-| | pincher | cudaclaw |
-|---|---|---|
-| Needs | the `pincher` program | a Python package |
-| Two taught phrases are equally close | takes the nearer | declines |
-| Phrases kept in | a SQLite database | `pchi-goals.json` |
+If you already use pincher or cudaclaw, `--agent` puts one of them in place of the built-in matcher, for `teach` and for `run`:
 
-Without pincher's ONNX model, both compare words and not meaning. "Delay the lamps" will not find "bring the lights in later".
+| `--agent` | Needs | Two phrases are equally close | Phrases kept in |
+|---|---|---|---|
+| `phrases` (default) | nothing | declines | `pchi-goals.json` |
+| `cudaclaw` | `pip install '.[cudaclaw]'` | declines | the same file |
+| `pincher` | the `pincher` program, in `PINCHER_BIN` | takes the nearer | its SQLite database |
 
 ### 2. Use a local model
 
@@ -46,7 +46,8 @@ pchi-agent-mcp run "the drop feels early, can we give it another second?"
 The loop ends at the first proposal, or when the model says there is nothing to propose, or after 12 steps. It is tested with a scripted model
 that misbehaves; how good the proposals are depends on yours.
 
-`run` without `--agent` tries what has been taught first and asks the model only if nothing matches.
+`run` without `--agent` tries what has been taught first (the phrases, then a pincher database if there is one) and asks the model only if
+nothing matches.
 
 ### 3. Connect an MCP client
 

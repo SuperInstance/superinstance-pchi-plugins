@@ -4,19 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "superinstance-pchi-plugins"
-version = "0.2.1"
+version = "0.3.0"
 description = "SuperInstance components for an unmodified vdmo/pchi-studio"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = [
   "aiohttp>=3.9",
   "pynacl>=1.5",  # used by PCHI's scripts/verify_governance_chain.py
-  "smartcrdt @ git+https://github.com/SuperInstance/SmartCRDT@af08ba94cf73b8a41af9d5f82c598110a68f2b61",
 ]
 
+# None of these is needed. They add to what is built in, and interop/ checks that they still fit.
 [project.optional-dependencies]
 cudaclaw = ["cudaclaw @ git+https://github.com/SuperInstance/cudaclaw@f358894d4c4e62647b5e69a8777b58b2792145a0"]
-dev = ["pytest>=8", "superinstance-pchi-plugins[cudaclaw]"]
+smartcrdt = ["smartcrdt @ git+https://github.com/SuperInstance/SmartCRDT@af08ba94cf73b8a41af9d5f82c598110a68f2b61"]
+dev = ["pytest>=8"]
+interop = ["superinstance-pchi-plugins[cudaclaw,smartcrdt]"]
 
 [project.scripts]
 pchi-smartcrdt-bridge = "pchi_smartcrdt_bridge.bridge:main"

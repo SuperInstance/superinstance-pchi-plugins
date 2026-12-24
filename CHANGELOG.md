@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- **The plugins stand on their own.** They need PCHI Studio and no other SuperInstance project. The rule compiler has its own solver, the
+  bridge its own replicated log, the agent adapter its own phrase matcher, and the companion its own copy of the canvas code.
+- [`interop/`](interop/README.md) connects to cudaclaw, pincher, SmartCRDT, constraint-theory-core and quilt-canvas for what they do best, and
+  checks that they agree with what is built in.
+- **Changed:** `teach` keeps phrases in `pchi-goals.json` by default. To go on with a pincher database, add `--agent pincher`. `run` without
+  `--agent` still finds goals in both, and asks `pchi-goals.json` first.
+- `run` without `--agent` goes on when there is a pincher database and no pincher program. It used to stop.
+- **Changed:** the demo no longer builds pincher. `INTEROP=1` does, and replaces `SKIP_PINCHER`.
+- The bridge's log files and messages are the same as in 0.2.1.
+
 ## 0.2.1
 
 - Newer pinned commits of cudaclaw and pincher. Both now pass their own CI. Nothing changes for a show.

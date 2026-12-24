@@ -34,7 +34,7 @@ for, or change scene.
 
 **"pchi-mcp not found"** Build it in pchi-studio with `cargo build -p pchi-studio-api` and set `PCHI_MCP_BIN` to its full path.
 
-**"is too old: it needs the `match` command"** Build pincher from the commit in `run_integration_demo.sh`.
+**"is too old: it needs the `match` command"** Build pincher from the commit in `run_integration_demo.sh`, or leave out `--agent pincher` to use the built-in matcher.
 
 **"cannot reach the PCHI runtime"** `pchi-studio-api` is a different program from the conductor, on port 3100. Start it with a show file.
 

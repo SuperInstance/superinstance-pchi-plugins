@@ -1,4 +1,4 @@
-import { fitText, QuiltView, viridisCss } from "quilt-canvas";
+import { fitText, QuiltView, viridisCss } from "./quilt";
 import { weave, type Cell, type Fabric, type Governance, type Rule, type Snapshot, type Tone } from "./fabric";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;

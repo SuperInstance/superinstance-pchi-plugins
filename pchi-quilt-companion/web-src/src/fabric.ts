@@ -1,5 +1,5 @@
 // The show as a quilt-canvas fabric: cells with an address, dials and neighbours.
-import { address, fnv1a64, type Band, type ViewCell } from "quilt-canvas";
+import { address, fnv1a64, type Band, type ViewCell } from "./quilt";
 
 export interface Department { name: string; status: string; detail: string | null; source_id: string; seconds_since_seen: number | null }
 export interface Snapshot {

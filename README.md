@@ -6,7 +6,7 @@ plugins add to it **without modifying it**.
 - **Write safety rules you can trust.** Say what must always hold. The compiler finds contradictions before doors, and proves its output against
   PCHI's own evaluator.
 - **Keep a backup conductor in step**, through broken links and restarts.
-- **Let agents help without letting them touch.** pincher, cudaclaw, a local model or any MCP client can propose a cue. A person approves it.
+- **Let agents help without letting them touch.** Phrases you have taught, a local model or any MCP client can propose a cue. A person approves it.
 - **See the show as a map**, and **prove afterwards** what the rules decided.
 
 ![The companion: a plan of four scenes, a gate before FINALE that would refuse, and the departments it depends on](docs/images/companion.png)
@@ -52,8 +52,11 @@ They are independent. Use one, or all.
 
 ```bash
 cargo install --locked --path pchi-constraint-compiler     # si-pchi
-pip install '.[cudaclaw]'                                  # the other three
+pip install .                                              # the other three
 ```
+
+They need PCHI Studio, which they plug into, and no other SuperInstance project. cudaclaw, pincher, SmartCRDT and constraint-theory-core can
+be added where you want what they are best at: see [Working with other projects](interop/README.md).
 
 ## Five minutes with each
 
@@ -94,7 +97,7 @@ When a link heals, the later change wins and **a conductor may move by itself**.
 **An agent.** With a Studio runtime on port 3100:
 
 ```bash
-pchi-agent-mcp teach "bring the intro lights in later" --agent cudaclaw \
+pchi-agent-mcp teach "bring the intro lights in later" \
   --scene INTRO --lane lighting --cue l1 --at-ms 2500 --said "the haze needs longer"
 pchi-agent-mcp run "could you bring intro lights in later"
 ```
@@ -137,6 +140,5 @@ in the demo, and not yet on a real show or with real show hardware.
 
 ## License
 
-MIT. PCHI Studio is a separate project by its own authors. The companion is built on
-[quilt-canvas](https://github.com/SuperInstance/quilt-canvas), the bridge on [SmartCRDT](https://github.com/SuperInstance/SmartCRDT), and the
-compiler on [constraint-theory-core](https://github.com/SuperInstance/constraint-theory-core).
+MIT. PCHI Studio is a separate project by its own authors. The ideas here grew out of other
+SuperInstance projects, and [`interop/`](interop/README.md) connects to them.

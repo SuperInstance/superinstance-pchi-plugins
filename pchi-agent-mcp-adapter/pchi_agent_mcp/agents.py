@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import subprocess
 import urllib.error
 import urllib.request
@@ -48,7 +50,7 @@ class Pincher:
         try:
             r = subprocess.run([self.bin, f"--db={self.db}", *args, "--json"], capture_output=True, text=True, encoding="utf-8", timeout=30, env=agent_env())
         except FileNotFoundError:
-            raise GateError(f"{self.bin} not found: build it with `cargo build -p pincher-cli` in SuperInstance/pincher and set PINCHER_BIN")
+            raise GateError(f"{self.bin} not found: build it with `cargo build -p pincher-cli` in SuperInstance/pincher and set PINCHER_BIN, or leave out --agent for the built-in matcher")
         try:
             return r.returncode, json.loads(r.stdout)
         except ValueError:
@@ -66,12 +68,31 @@ class Pincher:
         return _taught(found["action"], found["intent"]) if found["matched"] else None
 
 
-class Cudaclaw:
-    """cudaclaw as the matcher: goals in a JSON file, compared by their words.
+def _features(text: str) -> dict[str, float]:
+    """Words, and the three-letter pieces of words, so that `lights` and `light` still meet."""
+    counts: dict[str, float] = {}
+    for word in re.findall(r"\w+", text.lower()):
+        counts[word] = counts.get(word, 0) + 1
+        pieces = [f"<{word}>"[i:i + 3] for i in range(len(word))]
+        for piece in pieces:
+            counts["#" + piece] = counts.get("#" + piece, 0) + 1 / len(pieces)
+    return counts
 
-    It declines when two taught goals are about as close as each other, where pincher takes the nearer one. No binary is
-    needed: `pip install 'superinstance-pchi-plugins[cudaclaw]'`.
+
+def closeness(a: str, b: str) -> float:
+    """1 is the same words, 0 is nothing in common. Spelling is compared, not meaning."""
+    x, y = _features(a), _features(b)
+    size = math.sqrt(sum(v * v for v in x.values()) * sum(v * v for v in y.values()))
+    return sum(v * y.get(k, 0) for k, v in x.items()) / size if size else 0.0
+
+
+class Phrases:
+    """Goals in a JSON file, compared by their words. Needs nothing else, and is the default.
+
+    It declines when no taught goal is close, and when two are about as close as each other: a guess is not a proposal.
     """
+
+    CLOSE, CLEAR = 0.6, 0.1
 
     def __init__(self, goals: Path):
         self.path = goals
@@ -93,16 +114,31 @@ class Cudaclaw:
         tmp.write_text(json.dumps(goals, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         tmp.replace(self.path)
 
+    def match(self, goal: str, goals: list[str]) -> Optional[str]:
+        ranked = sorted(((closeness(goal, g), g) for g in goals), reverse=True)
+        if not ranked or ranked[0][0] < self.CLOSE:
+            return None
+        runner_up = ranked[1][0] if len(ranked) > 1 else 0.0
+        return ranked[0][1] if ranked[0][0] - runner_up >= self.CLEAR else None
+
     def recall(self, goal: str) -> Optional[dict[str, Any]]:
-        try:
-            from cudaclaw import CudaClaw
-        except ImportError:
-            raise GateError("cudaclaw is not installed: pip install 'superinstance-pchi-plugins[cudaclaw]'")
         if not self.path.exists():
             raise GateError(f"{self.path} does not exist: teach a goal first")
         goals = self._goals()
-        found = CudaClaw().match(goal_text(goal), goals)
-        return _taught(goals[found.candidate], found.candidate) if found else None
+        found = self.match(goal_text(goal), list(goals))
+        return _taught(goals[found], found) if found is not None else None
+
+
+class Cudaclaw(Phrases):
+    """The same file of goals, matched by cudaclaw: `pip install 'superinstance-pchi-plugins[cudaclaw]'`."""
+
+    def match(self, goal: str, goals: list[str]) -> Optional[str]:
+        try:
+            from cudaclaw import CudaClaw
+        except ImportError:
+            raise GateError("cudaclaw is not installed: pip install 'superinstance-pchi-plugins[cudaclaw]', or leave out --agent for the built-in matcher")
+        found = CudaClaw().match(goal, goals)
+        return found.candidate if found else None
 
 
 def _taught(change: Any, goal: str) -> dict[str, Any]:

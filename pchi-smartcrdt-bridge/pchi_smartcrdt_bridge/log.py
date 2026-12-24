@@ -1,4 +1,4 @@
-"""The replicated log: a smartCRDT grow-only set of show-state changes, read through last-writer-wins registers.
+"""The replicated log: a grow-only set of show-state changes, read through last-writer-wins registers.
 
 An op is `[origin, seq, stamp, key, value]`. Keys are `plan`, `current` and `readiness/<department>`. The set only
 grows and each register keeps the op with the highest (stamp, origin), so any two bridges holding the same ops read the
@@ -7,6 +7,9 @@ same show, whatever order the ops arrived in and however often.
 `stamp` is a hybrid logical clock: wall-clock milliseconds, pushed past anything already seen. A change made after
 seeing another always beats it, even from a machine whose clock is behind; only changes made while the peers could not
 see each other are settled by wall clock, so conductors should run NTP.
+
+These are the same data types as in SmartCRDT, and `interop/` checks that they agree and shows how to hand a log over.
+The bridge needs so little of them that it carries its own.
 """
 
 from __future__ import annotations
@@ -16,9 +19,7 @@ import os
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Iterable, Optional
-
-from smartcrdt import GSet, LWWRegister, VectorClock
+from typing import Any, Iterable, NamedTuple, Optional
 
 STALE_AFTER = 12 * 3600
 
@@ -39,13 +40,25 @@ def _valid(op: Any) -> bool:
             and all(type(n) is int and n > 0 for n in op[1:3]) and isinstance(op[3], str) and _valid_value(op[3], op[4]))
 
 
+class Register(NamedTuple):
+    """The change that a key was last given, and who gave it when."""
+
+    stamp: int
+    origin: str
+    value: Any
+
+    def rank(self) -> tuple:
+        # Two changes with one stamp from one origin still have to be settled the same way everywhere.
+        return self.stamp, self.origin, repr(self.value)
+
+
 class ShowLog:
     def __init__(self, node: str, path: Optional[Path] = None, stale_after: float = STALE_AFTER):
         self.node = node
         self.path = path
-        self.ops: GSet[str] = GSet()
-        self.clock = VectorClock()
-        self.registers: dict[str, LWWRegister] = {}
+        self.ops: set[str] = set()
+        self.clock: dict[str, int] = {}
+        self.registers: dict[str, Register] = {}
         self._by_origin: dict[str, list[list]] = {}
         self._last = 0
         self._file = None
@@ -92,21 +105,21 @@ class ShowLog:
             return False
         origin, seq, stamp, key, value = op
         # In order and without gaps, or the clock would claim ops this log does not hold.
-        if seq != self.clock.get(origin) + 1:
+        if seq != self.clock.get(origin, 0) + 1:
             return False
-        self.clock.increment(origin)
+        self.clock[origin] = seq
         self.ops.add(json.dumps(op, sort_keys=True))
         self._by_origin.setdefault(origin, []).append(op)
         self._last = max(self._last, stamp)
-        incoming: LWWRegister = LWWRegister()
-        incoming.set(value, timestamp=stamp, node=origin)
-        self.registers.setdefault(key, LWWRegister()).merge(incoming)
+        incoming, held = Register(stamp, origin, value), self.registers.get(key)
+        if held is None or incoming.rank() > held.rank():
+            self.registers[key] = incoming
         return True
 
     def record(self, key: str, value: Any, wall_ms: Optional[int] = None) -> list:
         """A change seen on this node's own conductor. `wall_ms` dates one that happened while nobody was watching."""
         stamp = wall_ms if wall_ms is not None else max(int(time.time() * 1000), self._last + 1)
-        op = [self.origin, self.clock.get(self.origin) + 1, max(1, stamp), key, value]
+        op = [self.origin, self.clock.get(self.origin, 0) + 1, max(1, stamp), key, value]
         if not self._add(op):
             raise ValueError(f"not a show-state change: {key} {value}")
         self._write(op)
@@ -123,8 +136,7 @@ class ShowLog:
 
     def missing_from(self, clock: dict[str, int]) -> list[list]:
         """What a peer with this clock has not seen, in the order it must be given."""
-        have = VectorClock.from_dict(clock)
-        return [op for origin, ops in self._by_origin.items() for op in ops[have.get(origin):]]
+        return [op for origin, ops in self._by_origin.items() for op in ops[clock.get(origin, 0):]]
 
     def get(self, key: str) -> Any:
         r = self.registers.get(key)
@@ -132,7 +144,7 @@ class ShowLog:
 
     def stamp(self, key: str) -> tuple[int, str]:
         r = self.registers.get(key)
-        return (r.timestamp, r.node) if r else (0, "")
+        return (r.stamp, r.origin) if r else (0, "")
 
     def departments(self) -> list[str]:
         return sorted(k[10:] for k in self.registers if k.startswith("readiness/"))

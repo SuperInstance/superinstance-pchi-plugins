@@ -83,7 +83,7 @@ Caused by:
 ### How it can be sure
 
 The truth of `rate <= 3` changes only at 3. So one value below, one at, and one above each threshold stand for every number there is. The compiler
-builds that finite problem, gives it to `constraint-theory-core` to look for contradictions, and replays every combination through PCHI's own
+builds that finite problem, searches it for contradictions, and replays every combination through PCHI's own
 evaluator. If an invariant has more than 200,000 combinations it says which check it skipped.
 
 ## The files it writes

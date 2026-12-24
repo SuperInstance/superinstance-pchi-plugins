@@ -2,7 +2,8 @@
 # Builds everything it needs into .demo/ and runs the integration demo. Linux only (network namespaces).
 #   ./run_integration_demo.sh          run it and clean up
 #   ./run_integration_demo.sh --hold   leave it running and open the quilt companions on 3200 and 3201
-# Uses what you point it at instead of fetching: PCHI_STUDIO_DIR, PINCHER_BIN. SKIP_PINCHER=1 does without pincher.
+# Fetches PCHI and nothing else. Uses what you point it at instead: PCHI_STUDIO_DIR.
+# INTEROP=1 also builds pincher and installs cudaclaw and SmartCRDT, and shows them at work. PINCHER_BIN uses one you have.
 set -euo pipefail
 cd "$(dirname "$0")"
 PCHI_REV=1299bede7c8c031c4c922daefd18b345cb0cd726
@@ -40,7 +41,7 @@ echo "Building si-pchi"
 CARGO_TARGET_DIR="$W/target" cargo build --quiet --locked
 export SI_PCHI_BIN="$W/target/debug/si-pchi"
 
-if [ -z "${PINCHER_BIN:-}" ] && [ -z "${SKIP_PINCHER:-}" ]; then
+if [ -n "${INTEROP:-}" ] && [ -z "${PINCHER_BIN:-}" ]; then
   echo "Building pincher"
   checkout https://github.com/SuperInstance/pincher "$PINCHER_REV" "$W/pincher"
   (cd "$W/pincher" && CARGO_TARGET_DIR="$W/target-pincher" cargo build --quiet --locked -p pincher-cli)
@@ -49,6 +50,6 @@ fi
 
 echo "Installing the Python plugins"
 [ -x "$W/venv/bin/python" ] || python3 -m venv "$W/venv"
-"$W/venv/bin/pip" install -q -e '.[dev]'
+"$W/venv/bin/pip" install -q -e ".[dev${INTEROP:+,interop}]"
 
 exec "$W/venv/bin/python" demo/demo.py "$@"

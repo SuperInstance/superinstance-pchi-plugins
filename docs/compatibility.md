@@ -27,12 +27,12 @@ Some of these differ from what you might expect, so they are written down.
 - `harmony(...)` is read and not used; the conductor always works at `1e-12`. The compiler warns if you set anything else.
 - Strings have no escapes, and `#` starts a comment even inside quotes. The compiler refuses such text.
 
-## SuperInstance libraries
+## Other SuperInstance projects
 
-These plugins use improvements made in the libraries themselves. Each is a pull request there, and is pinned here by commit until it is
-released.
+None is needed since 0.3.0. What the plugins used of them is built in, and [`interop/`](../interop/README.md) connects to them and checks in CI
+that both still agree. These changes were made in the projects themselves on the way, and the versions that `interop/` pins have them:
 
-| Library | What it needed | Where |
+| Project | What changed there | Where |
 |---|---|---|
 | constraint-theory-core | Solvers that never call a solvable problem unsolvable | [#4](https://github.com/SuperInstance/constraint-theory-core/pull/4) |
 | SmartCRDT | `ORMap` and `LWWRegister` that always converge | [#96](https://github.com/SuperInstance/SmartCRDT/pull/96) |
@@ -40,4 +40,4 @@ released.
 | cudaclaw | A Python package that installs, and matches requests | [#8](https://github.com/SuperInstance/cudaclaw/pull/8) |
 | quilt-canvas | A library behind the demo page (`QuiltView`) | [#1](https://github.com/SuperInstance/quilt-canvas/pull/1) |
 
-cudaclaw's GPU dispatcher is not used: the plugins need its text matching, which runs on the CPU.
+The bridge keeps its name, `pchi-smartcrdt-bridge`, its log files and its messages, so 0.2.1 and 0.3.0 can share a show.
