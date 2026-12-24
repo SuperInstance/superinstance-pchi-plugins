@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fixed: a taught phrase could answer a request that meant something else.** With only "bring the intro lights in later" taught, "do *not* bring the
+  intro lights in later" and "... earlier" were close enough to be proposed. The approval gate still stood in between. Now nothing is proposed unless
+  the words are the same, apart from politeness and a plural. This holds for all three matchers. Phrases that relied on looser matching need teaching again.
 - Documentation: [the original tools](docs/original-tools.md), for using cudaclaw, pincher, SmartCRDT, constraint-theory-core and quilt-canvas
   without PCHI. Every guide points to the one it grew out of.
 

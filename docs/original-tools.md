@@ -31,6 +31,9 @@ assert match.candidate == "bring the intro lights in later"
 assert CudaClaw().match("make it more purple", known) is None    # nothing is close, so it does not guess
 ```
 
+It compares spelling, and "earlier" is spelled much like "later". Before you act on a match, check that its words are the ones you asked for, as
+[`same_request`](../pchi-agent-mcp-adapter/pchi_agent_mcp/agents.py) does here.
+
 The Python package needs no GPU and has no dependencies. The repository also holds a Rust and CUDA library that dispatches agents' commands on
 an NVIDIA GPU. The plugins never used that part, and it has not been tried here.
 

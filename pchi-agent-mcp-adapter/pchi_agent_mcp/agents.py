@@ -65,7 +65,28 @@ class Pincher:
         if not self.db.exists():
             raise GateError(f"{self.db} does not exist: teach a goal first")
         _, found = self._run("match", f"--input={goal_text(goal)}")
-        return _taught(found["action"], found["intent"]) if found["matched"] else None
+        if not found["matched"]:
+            return None
+        change = _taught(found["action"], found["intent"])
+        return change if same_request(goal, found["intent"]) else None
+
+
+# Words that make a request polite and not different.
+FILLER = set("a an the please kindly could can would you we i let s us hey ok okay just".split())
+
+
+def same_request(asked: str, taught: str) -> bool:
+    """Whether two requests say the same thing: the same words in the same order, but for politeness and a plural.
+
+    Being close is not enough to act on. "Do not bring the lights in later" and "bring the lights in earlier" are both
+    very close to "bring the lights in later". Word by word they are not the same, and that is as much as spelling can tell.
+    """
+
+    def words(text: str) -> list[str]:
+        found = [w for w in re.findall(r"\w+", text.lower().replace("\u2019", "'").replace("n't", " not")) if w not in FILLER]
+        return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in found]
+
+    return words(asked) == words(taught) != []
 
 
 def _features(text: str) -> dict[str, float]:
@@ -89,7 +110,8 @@ def closeness(a: str, b: str) -> float:
 class Phrases:
     """Goals in a JSON file, compared by their words. Needs nothing else, and is the default.
 
-    It declines when no taught goal is close, and when two are about as close as each other: a guess is not a proposal.
+    It declines when no taught goal is close, when two are about as close as each other, and when the words differ in any
+    way that could change the meaning: a guess is not a proposal.
     """
 
     CLOSE, CLEAR = 0.6, 0.1
@@ -126,7 +148,7 @@ class Phrases:
             raise GateError(f"{self.path} does not exist: teach a goal first")
         goals = self._goals()
         found = self.match(goal_text(goal), list(goals))
-        return _taught(goals[found], found) if found is not None else None
+        return _taught(goals[found], found) if found is not None and same_request(goal, found) else None
 
 
 class Cudaclaw(Phrases):
