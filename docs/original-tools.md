@@ -48,7 +48,7 @@ pincher match --input "bring the intro lights in later" --json     # looks it up
 pincher pack --output crab.nail                                    # everything it knows, in one file
 ```
 
-`pincher do` **runs** what it finds. Use `match` to look first. Its `onnx` feature compares meaning; without it, words.
+`pincher do` **runs** a reflex when you ask for it in the words it was taught; for anything less it shows the closest one and runs nothing. Use `match` when you only want to look. Its `onnx` feature compares meaning; without it, words.
 
 ## SmartCRDT
 
