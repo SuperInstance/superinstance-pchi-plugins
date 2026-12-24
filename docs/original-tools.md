@@ -42,7 +42,7 @@ an NVIDIA GPU. The plugins never used that part, and it has not been tried here.
 **<https://github.com/SuperInstance/pincher>** · MIT · [guide](https://github.com/SuperInstance/pincher#quick-start)
 
 ```bash
-cargo install --locked --git https://github.com/SuperInstance/pincher pincher-cli
+cargo install --locked pincher-cli
 pincher teach --pattern "bring the intro lights in later" --action '{"cue": "l1"}'
 pincher match --input "bring the intro lights in later" --json     # looks it up, and does not run it
 pincher pack --output crab.nail                                    # everything it knows, in one file
