@@ -29,8 +29,8 @@ Some of these differ from what you might expect, so they are written down.
 
 ## SuperInstance libraries
 
-These plugins use improvements made in the libraries themselves. Each is a pull request there, and is pinned here by commit until it is
-released.
+These plugins use improvements made in the libraries themselves. All of them are merged. They are pinned here by commit until the
+libraries release them.
 
 | Library | What it needed | Where |
 |---|---|---|
