@@ -4,6 +4,9 @@
 
 - Documentation: [the original tools](docs/original-tools.md), for using cudaclaw, pincher, SmartCRDT, constraint-theory-core and quilt-canvas
   without PCHI. Every guide points to the one it grew out of.
+- **Changed:** the constraint-theory-core guide now installs the published `0.1.1` from crates.io
+  (`cargo add constraint-theory-core@0.1.1`) instead of a git checkout. That release carries the solver
+  fix that `0.1.0` was missing.
 
 ## 0.3.0
 
