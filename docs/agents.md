@@ -26,8 +26,9 @@ pchi-agent-mcp teach "bring the intro lights in later" \
 pchi-agent-mcp run "bring the intro lights in later"
 ```
 
-The phrases are in `pchi-goals.json`, which you can read and edit. Asking in slightly other words works too. If no phrase is close, or two are
-about equally close, nothing is proposed. Words are compared and not meaning: "delay the lamps" will not find "bring the lights in later".
+The phrases are in `pchi-goals.json`, which you can read and edit. Politeness makes no difference: "could you bring the intro lights in later,
+please?" finds it. Any other difference does. "Do **not** bring the lights in later", "... earlier" and "... the outro lights ..." are spelled almost the same,
+so nothing is proposed for them, and "delay the lamps" is not understood at all. Teach a second phrase, or use a model for that.
 
 If you already use pincher or cudaclaw, `--agent` puts one of them in place of the built-in matcher, for `teach` and for `run`:
 

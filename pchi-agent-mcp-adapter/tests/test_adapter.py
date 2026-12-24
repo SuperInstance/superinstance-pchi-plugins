@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from nacl.signing import SigningKey
 
-from pchi_agent_mcp.agents import LocalLLM, Phrases, Pincher, closeness, propose
+from pchi_agent_mcp.agents import LocalLLM, Phrases, Pincher, closeness, propose, same_request
 from pchi_agent_mcp.gate import Gate, GateError, McpClient, ToolError
 from pchi_agent_mcp.post_show import verify
 from pchi_agent_mcp.witness import Witness, compare
@@ -168,6 +168,27 @@ def test_the_built_in_matcher_asks_rather_than_choose_between_two(tmp_path):
     assert c.recall("could you bring intro lights in later") == CHANGE
     assert c.recall("bring the intro lights in") is None
     assert c.recall("...") is None and closeness("Lights, LATER!", "later lights") == pytest.approx(1)
+
+
+@pytest.mark.parametrize("asked", [
+    "bring the intro lights in earlier", "bring the intro lights in sooner", "do not bring the intro lights in later", "don\u2019t bring the intro lights in later",
+    "never bring the intro lights in later", "bring the outro lights in later", "bring the intro lasers in later", "bring the intro lights in", "bring 2 intro lights in later",
+])
+def test_a_request_that_is_close_and_means_something_else_is_not_proposed(store, asked):
+    store.teach(GOAL, CHANGE)  # Alone, so that there is no second candidate to make it hesitate.
+    assert store.recall(asked) is None
+    assert store.recall(GOAL) == CHANGE
+
+
+def test_politeness_and_a_plural_make_no_difference(tmp_path):
+    c = Phrases(tmp_path / "g.json")
+    c.teach(GOAL, CHANGE)
+    assert c.recall("Please, could you bring the intro light in later?") == CHANGE
+
+
+@pytest.mark.parametrize("a, b", [("fade red to blue", "fade blue to red"), ("lasers on", "lasers off"), ("go to cue 12", "go to cue 13"), ("", ""), ("please", "the")])
+def test_word_order_and_numbers_count(a, b):
+    assert not same_request(a, b)
 
 
 @needs_pincher
