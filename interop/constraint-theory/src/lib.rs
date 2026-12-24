@@ -28,3 +28,8 @@ pub fn to_constraint_theory(p: &Problem) -> Option<ConstraintProblem> {
     }
     Some(ConstraintProblem::new(vars, constraints))
 }
+
+/// Runs the Rust example in the guide to the original tools.
+#[cfg(doctest)]
+#[doc = include_str!("../../../docs/original-tools.md")]
+struct OriginalTools;

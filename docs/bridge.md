@@ -3,6 +3,8 @@
 Run one bridge beside each conductor. They keep the plan, the current scene and every department's readiness the same on all of them, over links
 that come and go.
 
+> **Not running PCHI?** For keeping your own data in step, use [SmartCRDT](https://github.com/SuperInstance/SmartCRDT) [directly](original-tools.md#smartcrdt).
+
 ```bash
 export PCHI_BRIDGE_SECRET="$(openssl rand -hex 32)"    # the same value on every machine
 pchi-smartcrdt-bridge --node foh    --session friday --listen 0.0.0.0:8899 --peer backup.local:8899

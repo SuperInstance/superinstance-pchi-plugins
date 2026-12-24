@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Documentation: [the original tools](docs/original-tools.md), for using cudaclaw, pincher, SmartCRDT, constraint-theory-core and quilt-canvas
+  without PCHI. Every guide points to the one it grew out of.
+
 ## 0.3.0
 
 - **The plugins stand on their own.** They need PCHI Studio and no other SuperInstance project. The rule compiler has its own solver, the

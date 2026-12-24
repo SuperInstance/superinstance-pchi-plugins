@@ -59,3 +59,10 @@ def test_cudaclaw_and_the_built_in_matcher_take_the_same_file_and_agree(tmp_path
     assert Phrases(path).recall(asked) == Cudaclaw(path).recall(asked)
     for goal in GOALS:
         assert closeness(asked, goal) == pytest.approx(cudaclaw.CudaClaw()._cosine(asked, goal, 2048), abs=0.08)
+
+
+@pytest.mark.parametrize("name", ["cudaclaw", "smartcrdt"])
+def test_the_guide_to_the_original_tools_works_as_written(name):
+    text = (Path(__file__).parent.parent / "docs/original-tools.md").read_text()
+    (code,) = [block.split("```")[0] for block in text.split("```python\n")[1:] if f"from {name} " in block]
+    exec(code, {})

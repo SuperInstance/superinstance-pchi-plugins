@@ -3,6 +3,9 @@
 An agent can read the show, rehearse an idea and propose it. A person approves it in PCHI Studio, on the Live tab under **Waiting for you**.
 Nothing changes until then.
 
+> **Not running PCHI?** For matching phrases in a program of your own, use [cudaclaw](https://github.com/SuperInstance/cudaclaw) (Python) or
+> [pincher](https://github.com/SuperInstance/pincher) (a command) [directly](original-tools.md#cudaclaw).
+
 You need a running Studio runtime, `pchi-mcp`, and this package:
 
 ```bash
