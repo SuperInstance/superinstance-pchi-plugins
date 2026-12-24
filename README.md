@@ -50,6 +50,20 @@ It needs Linux, Rust, Python 3.10 or later, and git. The first run takes a few m
 
 They are independent. Use one, or all.
 
+## Want the tool, not the plugin?
+
+You do not need PCHI Studio or this repository to use the projects these ideas came from. Go to the originals:
+
+| Original | By itself, it |
+|---|---|
+| [cudaclaw](https://github.com/SuperInstance/cudaclaw) | matches a request to something you already know how to do |
+| [pincher](https://github.com/SuperInstance/pincher) | stores, finds and runs reflexes, from the command line |
+| [SmartCRDT](https://github.com/SuperInstance/SmartCRDT) | keeps copies of data in step without a server |
+| [constraint-theory-core](https://github.com/SuperInstance/constraint-theory-core) | solves constraints, and snaps directions to exact points |
+| [quilt-canvas](https://github.com/SuperInstance/quilt-canvas) | draws a map of cells and links in a web page |
+
+[The original tools](docs/original-tools.md) shows how to install each one, with a first example.
+
 ## Install
 
 ```bash
@@ -133,7 +147,8 @@ The tests run them, so they stay true.
 
 [Architecture](docs/architecture.md) · [Rules](docs/rules.md) · [Bridge](docs/bridge.md) · [Agents](docs/agents.md) ·
 [Governance](docs/governance.md) · [Companion](docs/companion.md) · [Putting it on a show](docs/deployment.md) ·
-[Troubleshooting](docs/troubleshooting.md) · [Compatibility](docs/compatibility.md) · [Contributing](CONTRIBUTING.md)
+[Troubleshooting](docs/troubleshooting.md) · [Compatibility](docs/compatibility.md) ·
+[The original tools](docs/original-tools.md) · [Working with other projects](interop/README.md) · [Contributing](CONTRIBUTING.md)
 
 ## What this is not
 
@@ -143,4 +158,4 @@ in the demo, and not yet on a real show or with real show hardware.
 ## License
 
 MIT. PCHI Studio is a separate project by its own authors. The ideas here grew out of other
-SuperInstance projects, and [`interop/`](interop/README.md) connects to them.
+SuperInstance projects, which [work without PCHI](docs/original-tools.md) too.

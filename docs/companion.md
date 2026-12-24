@@ -2,6 +2,9 @@
 
 A spatial, read-only view of one conductor: the plan, the gates between scenes, the departments they depend on, and the rules that have fired.
 
+> **Not running PCHI?** For a map like this in a page of your own, use [quilt-canvas](https://github.com/SuperInstance/quilt-canvas)
+> [directly](original-tools.md#quilt-canvas).
+
 ![The companion during the integration demo](images/companion.png)
 
 ```bash

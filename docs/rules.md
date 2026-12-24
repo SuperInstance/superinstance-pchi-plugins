@@ -3,6 +3,9 @@
 You write what must always hold. `si-pchi` turns it into the `if ... then deny(...)` rules PCHI runs, and refuses to if it cannot do so
 exactly.
 
+> **Not running PCHI?** For solving constraints of your own, use
+> [constraint-theory-core](https://github.com/SuperInstance/constraint-theory-core) [directly](original-tools.md#constraint-theory-core).
+
 ```bash
 si-pchi compile-rules venue.toml --out venue-rules.only-pchi
 primeswarm-pchi --rules ./venue-rules.only-pchi

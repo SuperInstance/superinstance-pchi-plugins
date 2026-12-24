@@ -4,6 +4,8 @@ The plugins need [PCHI Studio](https://github.com/vdmo/pchi-studio), which they 
 carries the small part that it needs. This folder is for everything beyond that: using a specialised project for what it does best, and
 moving data to it. **Nothing outside this folder depends on it.**
 
+To use one of these projects *instead of* the plugins, without PCHI, see [the original tools](../docs/original-tools.md).
+
 | Built in | Stands in for | When you would want the other | How |
 |---|---|---|---|
 | Matching taught phrases (`--agent phrases`) | [cudaclaw](https://github.com/SuperInstance/cudaclaw) | you already use it; it reads the same `pchi-goals.json` | `pip install '.[cudaclaw]'`, then `--agent cudaclaw` |
