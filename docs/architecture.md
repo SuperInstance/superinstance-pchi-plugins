@@ -29,7 +29,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  agent[pincher, cudaclaw, a local model or any MCP agent] --> gate[pchi-agent-mcp]
+  agent[taught phrases, a local model or any MCP agent] --> gate[pchi-agent-mcp]
   gate --> mcp[pchi-mcp]
   mcp -->|proposal| rt[pchi-studio-api]
   person((Person)) -->|approves| rt
@@ -77,5 +77,6 @@ pchi-smartcrdt-bridge/      Python: log.py (the CRDT), mirror.py (the decisions,
 pchi-agent-mcp-adapter/     Python: gate.py, agents.py, post_show.py, witness.py, cli.py
 pchi-quilt-companion/       Python server, and web-src/ in TypeScript
 demo/                       the integration demo
+interop/                    optional links to other projects; nothing else imports it
 examples/                   run by the tests
 ```

@@ -103,7 +103,7 @@ class Peers:
                     pass
                 kicked.clear()
                 ops = self.mirror.log.missing_from(clock)[:OPS_PER_FRAME] if clock is not None else []
-                body = json.dumps({"node": self.mirror.log.node, "session": self.session, "clock": self.mirror.log.clock.to_dict(),
+                body = json.dumps({"node": self.mirror.log.node, "session": self.session, "clock": self.mirror.log.clock,
                                    "ages": self.mirror.ages(time.monotonic()), "ops": ops}, separators=(",", ":"))
                 await put({"b": body, "m": self._mac(theirs, mine, n, body)})
                 n += 1

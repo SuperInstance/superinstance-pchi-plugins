@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from nacl.signing import SigningKey
 
-from pchi_agent_mcp.agents import Cudaclaw, LocalLLM, Pincher, propose
+from pchi_agent_mcp.agents import LocalLLM, Phrases, Pincher, closeness, propose
 from pchi_agent_mcp.gate import Gate, GateError, McpClient, ToolError
 from pchi_agent_mcp.post_show import verify
 from pchi_agent_mcp.witness import Witness, compare
@@ -143,7 +143,7 @@ needs_pincher = pytest.mark.skipif(not (os.environ.get("PINCHER_BIN") or shutil.
 GOAL = "bring the intro lights in later"
 
 
-@pytest.fixture(params=[pytest.param(Pincher, marks=needs_pincher), Cudaclaw])
+@pytest.fixture(params=[pytest.param(Pincher, marks=needs_pincher), Phrases])
 def store(request, tmp_path):
     return request.param(tmp_path / "sub" / "store")
 
@@ -161,12 +161,13 @@ def test_a_taught_agent_returns_what_it_was_taught_and_never_guesses(store):
         store.teach("x", {"scene": "INTRO"})
 
 
-def test_cudaclaw_asks_rather_than_choose_between_two(tmp_path):
-    c = Cudaclaw(tmp_path / "g.json")
+def test_the_built_in_matcher_asks_rather_than_choose_between_two(tmp_path):
+    c = Phrases(tmp_path / "g.json")
     c.teach("bring the intro lights in later", CHANGE)
     c.teach("bring the intro lights in earlier", {**CHANGE, "at_ms": 0})
     assert c.recall("could you bring intro lights in later") == CHANGE
     assert c.recall("bring the intro lights in") is None
+    assert c.recall("...") is None and closeness("Lights, LATER!", "later lights") == pytest.approx(1)
 
 
 @needs_pincher

@@ -8,6 +8,7 @@ permissions:
   contents: read
 
 jobs:
+  # The plugins with PCHI and nothing else. This is what has to work.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -24,20 +25,51 @@ jobs:
             ~/.cargo/git
             .demo/target
             .demo/target-pchi
-            .demo/target-pincher
-          key: demo-${{ hashFiles('Cargo.lock', 'run_integration_demo.sh') }}
+          key: alone-${{ hashFiles('Cargo.lock', 'run_integration_demo.sh') }}
+      - name: Nothing here needs another SuperInstance repository
+        run: |
+          ! grep -n "github.com/SuperInstance" Cargo.lock pchi-quilt-companion/web-src/package-lock.json
       - name: Allow network namespaces
         run: sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
       - name: Build everything and run the integration demo
         run: ./run_integration_demo.sh
+      - name: No optional package was installed
+        run: |
+          ! .demo/venv/bin/pip list | grep -iE "smartcrdt|cudaclaw"
       - name: Rust tests
         run: CARGO_TARGET_DIR=.demo/target cargo test --locked
       - name: Python tests and examples
         run: .demo/venv/bin/pytest -q
         env:
           PCHI_STUDIO_DIR: ${{ github.workspace }}/.demo/pchi-studio
-          PINCHER_BIN: ${{ github.workspace }}/.demo/target-pincher/debug/pincher
           SI_PCHI_BIN: ${{ github.workspace }}/.demo/target/debug/si-pchi
       - name: Companion tests, and the built page is up to date
         working-directory: pchi-quilt-companion/web-src
         run: npm ci && npm test && npm run build && git diff --exit-code -- ../pchi_quilt_companion/web
+
+  # The same with pincher, cudaclaw, SmartCRDT, constraint-theory-core and quilt-canvas.
+  interop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      INTEROP: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .demo/target
+            .demo/target-pchi
+            .demo/target-pincher
+            .demo/target-interop
+          key: interop-${{ hashFiles('Cargo.lock', 'interop/constraint-theory/Cargo.lock', 'run_integration_demo.sh') }}
+      - name: Allow network namespaces
+        run: sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
+      - name: The demo, with the others at work
+        run: ./run_integration_demo.sh
+      - name: What is built in agrees with them
+        run: interop/check.sh

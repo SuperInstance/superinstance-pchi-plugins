@@ -81,7 +81,7 @@ class Node:
 
 def sync(a, b):
     for x, y in ((a, b), (b, a)):
-        y.m.log.merge(x.m.log.missing_from(y.m.log.clock.to_dict()))
+        y.m.log.merge(x.m.log.missing_from(y.m.log.clock))
         y.m.hear_peer(x.m.log.node, x.m.ages(x.c.now), y.c.now)
 
 
@@ -210,7 +210,7 @@ def test_a_lost_log_does_not_reuse_sequence_numbers():
     for state in ("ONE", "TWO"):
         a = ShowLog("a")  # the same node with a fresh log each time
         a.record("current", {"state": state, "next_state": None})
-        assert b.merge(a.missing_from(b.clock.to_dict())) == 1
+        assert b.merge(a.missing_from(b.clock)) == 1
 
 
 def test_any_order_any_repetition_same_show():
@@ -223,12 +223,12 @@ def test_any_order_any_repetition_same_show():
             l.record(key, value, wall_ms=rnd.choice([None, rnd.randint(1, 5)]))
             x, y = rnd.sample(logs, 2)
             if rnd.random() < 0.4:
-                ops = x.missing_from({} if rnd.random() < 0.5 else y.clock.to_dict())
+                ops = x.missing_from({} if rnd.random() < 0.5 else y.clock)
                 y.merge(ops[: rnd.randint(0, len(ops))])
         for _ in range(3):
             for x in logs:
                 for y in logs:
-                    y.merge(x.missing_from(y.clock.to_dict()))
+                    y.merge(x.missing_from(y.clock))
         assert logs[0].view() == logs[1].view() == logs[2].view() and logs[0].ops == logs[1].ops == logs[2].ops
 
 

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .agents import Cudaclaw, LocalLLM, Pincher, propose
+from .agents import Cudaclaw, LocalLLM, Phrases, Pincher, propose
 from .gate import Gate, GateError, McpClient, ToolError, server_command
 from .post_show import hook, verify
 from .witness import watch
@@ -54,13 +54,21 @@ def change(a: argparse.Namespace) -> dict[str, Any]:
     return {k: v for k, v in c.items() if v is not None}
 
 
+MATCHERS = {"phrases": Phrases, "cudaclaw": Cudaclaw, "pincher": Pincher}
+
+
+def store(a: argparse.Namespace, name: str = "") -> Any:
+    name = name or a.agent
+    return MATCHERS[name](a.pincher_db if name == "pincher" else a.goals)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="pchi-agent-mcp", description=__doc__,
                                 epilog="Environment: PCHI_MCP_BIN, PINCHER_BIN, PCHI_STUDIO_DIR, PCHI_AGENT_KEY and PCHI_TOKEN (if the runtime uses them), SI_LLM_URL, SI_LLM_MODEL, SI_LLM_API_KEY. The operator's PCHI_EDIT_KEY is never passed on.")
     p.add_argument("--runtime", default="127.0.0.1:3100", help="the PCHI runtime (pchi-studio-api) that holds the approval gate")
     p.add_argument("--name", default="superinstance", help="the agent's name in the record")
     p.add_argument("--pincher-db", type=Path, default=Path("pchi-reflexes.db"))
-    p.add_argument("--goals", type=Path, default=Path("pchi-goals.json"), help="what cudaclaw has been taught")
+    p.add_argument("--goals", type=Path, default=Path("pchi-goals.json"), help="the phrases that have been taught")
     p.add_argument("--allow-safety-stops", action="store_true", help="also offer pchi_stop_lasers and pchi_stop_motion, which act at once instead of being proposed")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("serve", help="an MCP server on stdio for any agent that speaks MCP")
@@ -70,7 +78,7 @@ def main() -> None:
         s = sub.add_parser(name, help=text)
         if name == "teach":
             s.add_argument("goal")
-            s.add_argument("--agent", choices=["pincher", "cudaclaw"], default="pincher")
+            s.add_argument("--agent", choices=list(MATCHERS), default="phrases", help="phrases: built in. The others need their own program or package")
         else:
             s.add_argument("--dry-run", action="store_true")
         for f in ("--scene", "--lane", "--cue", "--said"):
@@ -79,7 +87,7 @@ def main() -> None:
         s.add_argument("--value")
     s = sub.add_parser("run", help="give an agent a goal")
     s.add_argument("goal")
-    s.add_argument("--agent", choices=["pincher", "cudaclaw", "llm", "auto"], default="auto", help="auto: whatever has been taught the goal, otherwise the local model")
+    s.add_argument("--agent", choices=[*MATCHERS, "llm", "auto"], default="auto", help="auto: whatever has been taught the goal, otherwise the local model")
     s.add_argument("--model")
     s.add_argument("--llm-url")
     s = sub.add_parser("post-show", help="pull a governance export and verify it offline")
@@ -105,7 +113,7 @@ def main() -> None:
             command = shutil.which("pchi-agent-mcp") or "pchi-agent-mcp"
             return show({"mcpServers": {"pchi": {"command": command, "args": ["--runtime", a.runtime, "--name", a.name, "serve"], "env": {"PCHI_MCP_BIN": shutil.which(server_command("", "")[0]) or "pchi-mcp"}}}})
         if a.cmd == "teach":
-            (Pincher(a.pincher_db) if a.agent == "pincher" else Cudaclaw(a.goals)).teach(a.goal, change(a))
+            store(a).teach(a.goal, change(a))
             return print("taught")
         if a.cmd == "witness":
             if a.conductor and a.from_runtime:
@@ -132,15 +140,22 @@ def main() -> None:
             elif a.cmd == "propose":
                 show(propose(gate, change(a), a.dry_run))
             elif a.cmd == "run":
-                stores = [("pincher", a.pincher_db, Pincher), ("cudaclaw", a.goals, Cudaclaw)]
-                for name, path, agent in stores:
-                    if a.agent == name or (a.agent == "auto" and path.exists()):
-                        if known := agent(path).recall(a.goal):
-                            show({"agent": name, **propose(gate, known)})
-                            break
-                        if a.agent == name:
-                            show({"agent": name, "proposed": False, "answer": "it has not been taught anything that clearly means this"})
-                            sys.exit(3)
+                for name in ["phrases", "pincher"] if a.agent == "auto" else [a.agent] if a.agent in MATCHERS else []:
+                    if a.agent == "auto" and not (a.pincher_db if name == "pincher" else a.goals).exists():
+                        continue
+                    try:
+                        known = store(a, name).recall(a.goal)
+                    except GateError as e:
+                        if a.agent != "auto" or name == "phrases":
+                            raise
+                        print(f"pchi-agent-mcp: going on without {name}: {e}", file=sys.stderr)
+                        continue
+                    if known:
+                        show({"agent": name, **propose(gate, known)})
+                        break
+                    if a.agent == name:
+                        show({"agent": name, "proposed": False, "answer": "it has not been taught anything that clearly means this"})
+                        sys.exit(3)
                 else:
                     r = LocalLLM(a.llm_url, a.model).run(gate, a.goal)
                     show({"agent": "llm", **r})

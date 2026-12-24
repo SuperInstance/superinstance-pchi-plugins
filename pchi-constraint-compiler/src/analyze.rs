@@ -1,86 +1,97 @@
-//! Asks `constraint-theory-core` whether the invariants can all hold at once.
+//! Can the invariants all hold at once?
 //!
-//! The spec becomes a `ConstraintProblem`: each state path is a variable whose domain is its finite set of regions
-//! (see `spec::regions`), each clause of each invariant is a constraint. Its checks are bare `fn` pointers that capture
-//! nothing, so a threshold is passed in as a variable with a single value.
+//! Each state path is a variable with a finite set of regions (see `spec::regions`), and each clause of each invariant
+//! says that at least one of a few variables lies in a certain set of them. `solve` looks for a state that satisfies
+//! every clause. `interop/constraint-theory` checks it against constraint-theory-core and hands problems over to it.
 
-use crate::expr::Op;
 use crate::spec::{holds, regions, Action, Item, Spec, Type, Value, ENTERING};
 use anyhow::{bail, Result};
-use constraint_theory_core::backtracking::solve_bt_fc;
-use constraint_theory_core::csp::{Constraint, ConstraintProblem, Variable};
 use std::collections::HashMap;
 
 /// Beyond this many combinations in one connected group, say "not checked" rather than hang.
 const MAX_COMBINATIONS: u128 = 3_000_000;
 
-const OPS: [Op; 6] = [Op::Eq, Op::Ne, Op::Lt, Op::Le, Op::Gt, Op::Ge];
-fn int_op(op: i64, a: i64, b: i64) -> bool {
-    match OPS[op as usize] {
-        Op::Eq => a == b,
-        Op::Ne => a != b,
-        Op::Lt => a < b,
-        Op::Le => a <= b,
-        Op::Gt => a > b,
-        Op::Ge => a >= b,
-    }
+/// A variable, and for each value of its domain whether that makes the clause true.
+pub type Literal = (usize, Vec<bool>);
+
+/// Give every variable one value of its domain so that in each clause at least one literal is true.
+#[derive(Debug, Default)]
+pub struct Problem {
+    /// The path of each variable and how many values it can take.
+    pub variables: Vec<(String, usize)>,
+    pub clauses: Vec<Vec<Literal>>,
 }
-fn binary(op: Op) -> fn(i64, i64) -> bool {
-    match op {
-        Op::Eq => |a, b| a == b,
-        Op::Ne => |a, b| a != b,
-        Op::Lt => |a, b| a < b,
-        Op::Le => |a, b| a <= b,
-        Op::Gt => |a, b| a > b,
-        Op::Ge => |a, b| a >= b,
+
+impl Problem {
+    pub fn combinations(&self) -> u128 {
+        self.variables.iter().map(|v| v.1 as u128).fold(1, u128::saturating_mul)
     }
-}
-/// `[x, op, c, x, op, c, ...]`: at least one comparison holds.
-fn any_holds(v: &[i64]) -> bool {
-    v.chunks(3).any(|t| int_op(t[1], t[0], t[2]))
+
+    pub fn is_satisfied(&self, values: &[usize]) -> bool {
+        self.clauses.iter().all(|c| c.iter().any(|(v, ok)| ok[values[*v]]))
+    }
+
+    /// One solution, or `None` if there is none. Complete: it only skips what the clauses rule out.
+    pub fn solve(&self) -> Option<Vec<usize>> {
+        self.search(self.variables.iter().map(|v| vec![true; v.1]).collect())
+    }
+
+    /// `open[v][x]`: variable `v` may still take value `x`.
+    fn search(&self, mut open: Vec<Vec<bool>>) -> Option<Vec<usize>> {
+        // A clause with one literal left that can be true needs that literal. Repeat until nothing changes.
+        loop {
+            let mut changed = false;
+            for clause in &self.clauses {
+                let mut possible = clause.iter().filter(|(v, ok)| open[*v].iter().zip(ok).any(|(o, k)| *o && *k));
+                let (v, ok) = possible.next()?;
+                if possible.next().is_none() {
+                    for (o, k) in open[*v].iter_mut().zip(ok) {
+                        changed |= *o && !k;
+                        *o &= k;
+                    }
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        let left = |v: usize| open[v].iter().filter(|o| **o).count();
+        // The variable with the fewest values left goes first: a wrong turn shows sooner.
+        let Some(v) = (0..open.len()).filter(|&v| left(v) != 1).min_by_key(|&v| left(v)) else {
+            return Some(open.iter().map(|o| o.iter().position(|x| *x).unwrap()).collect());
+        };
+        (0..open[v].len()).filter(|&x| open[v][x]).find_map(|x| {
+            let mut next = open.clone();
+            next[v] = (0..open[v].len()).map(|y| y == x).collect();
+            self.search(next)
+        })
+    }
 }
 
 /// Build the problem "none of these fires". `fixed` pins one variable to a value.
-pub fn problem(spec: &Spec, items: &[&Item], fixed: Option<(usize, &Value)>) -> ConstraintProblem {
-    let mut vars = Vec::new();
-    let mut constraints = Vec::new();
+pub fn problem(spec: &Spec, items: &[&Item], fixed: Option<(usize, &Value)>) -> Problem {
+    let mut p = Problem::default();
     let mut index: HashMap<usize, (usize, Vec<Value>)> = HashMap::new();
     let atoms = || items.iter().flat_map(|i| i.fires_when.iter().flatten());
     for (v, var) in spec.vars.iter().enumerate() {
         let used = atoms().filter(|a| a.var == v).map(|a| &a.value).chain(fixed.iter().filter(|f| f.0 == v).map(|f| f.1));
         if atoms().any(|a| a.var == v) || fixed.is_some_and(|f| f.0 == v) {
-            let r = regions(var, used);
-            let domain = match fixed.filter(|f| f.0 == v) {
-                Some((_, want)) => vec![r.iter().position(|x| x == want).unwrap() as i64],
-                None => (0..r.len() as i64).collect(),
-            };
-            index.insert(v, (vars.len(), r));
-            vars.push(Variable::new(&var.path, domain));
+            let mut r = regions(var, used);
+            if let Some((_, want)) = fixed.filter(|f| f.0 == v) {
+                r.retain(|x| x == want);
+            }
+            index.insert(v, (p.variables.len(), r.clone()));
+            p.variables.push((var.path.clone(), r.len()));
         }
     }
-    for item in items {
-        for conj in &item.fires_when {
-            // not (a and b) == (not a) or (not b)
-            let mut nary = Vec::new();
-            for a in conj {
-                let (x, r) = &index[&a.var];
-                let c = r.iter().position(|v| holds(v, Op::Eq, &a.value)).unwrap() as i64;
-                vars.push(Variable::new("const", vec![c]));
-                nary.push((*x, a.op.negate(), vars.len() - 1));
-            }
-            if let [(x, op, c)] = nary[..] {
-                constraints.push(Constraint::Binary { a: x, b: c, check: binary(op), desc: op.symbol() });
-            } else {
-                let flat = nary.iter().flat_map(|(x, op, c)| {
-                    vars.push(Variable::new("op", vec![OPS.iter().position(|o| o == op).unwrap() as i64]));
-                    [*x, vars.len() - 1, *c]
-                });
-                let flat = flat.collect();
-                constraints.push(Constraint::Nary { vars: flat, check: any_holds, desc: "clause" });
-            }
-        }
+    for conj in items.iter().flat_map(|i| &i.fires_when) {
+        // not (a and b) == (not a) or (not b)
+        p.clauses.push(conj.iter().map(|a| {
+            let (x, r) = &index[&a.var];
+            (*x, r.iter().map(|v| !holds(v, a.op, &a.value)).collect())
+        }).collect());
     }
-    ConstraintProblem::new(vars, constraints)
+    p
 }
 
 /// Can all of `items` hold together? `None` if there are too many combinations to be sure.
@@ -103,10 +114,9 @@ fn satisfiable(spec: &Spec, items: &[&Item], fixed: Option<(usize, &Value)>) -> 
     let mut sure = true;
     for (_, members) in groups {
         let p = problem(spec, &members, fixed);
-        let size: u128 = p.variables.iter().map(|v| v.domain.len() as u128).fold(1, u128::saturating_mul);
-        if size > MAX_COMBINATIONS {
+        if p.combinations() > MAX_COMBINATIONS {
             sure = false;
-        } else if solve_bt_fc(&p).is_none() {
+        } else if p.solve().is_none() {
             return Some(false);
         }
     }

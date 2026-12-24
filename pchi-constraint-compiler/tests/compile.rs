@@ -1,4 +1,3 @@
-use constraint_theory_core::backtracking::solve_bt_fc;
 use pchi_constraint_compiler::{analyze, emit::compile, preflight::*, spec::Spec};
 use primeswarm_pchi::{only_lang, PCHIConductor};
 use serde_json::{json, Value};
@@ -132,12 +131,13 @@ fn the_solver_agrees_with_brute_force() {
         let Ok(spec) = Spec::parse(&format!("{VARS}{body}")) else { continue };
         let items: Vec<_> = spec.items.iter().collect();
         let p = analyze::problem(&spec, &items, None);
-        let total: usize = p.variables.iter().map(|v| v.domain.len()).product();
-        let brute = (0..total).any(|mut k| {
-            let a = p.variables.iter().enumerate().map(|(i, v)| { let x = v.domain[k % v.domain.len()]; k /= v.domain.len(); (i, x) }).collect();
+        let brute = (0..p.combinations() as usize).any(|mut k| {
+            let a: Vec<usize> = p.variables.iter().map(|v| { let x = k % v.1; k /= v.1; x }).collect();
             p.is_satisfied(&a)
         });
-        assert_eq!(solve_bt_fc(&p).is_some(), brute, "{body}");
+        let found = p.solve();
+        assert_eq!(found.is_some(), brute, "{body}");
+        assert!(found.is_none_or(|a| p.is_satisfied(&a)), "{body}");
         if brute { sat += 1 } else { unsat += 1 }
     }
     assert!(sat > 20 && unsat > 20, "{sat} {unsat}");

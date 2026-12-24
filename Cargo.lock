@@ -282,11 +282,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8"
 
 [[package]]
-name = "constraint-theory-core"
-version = "0.1.0"
-source = "git+https://github.com/SuperInstance/constraint-theory-core?rev=8c9ab9a87e744c321b473e567ec6136ab7c59e3a#8c9ab9a87e744c321b473e567ec6136ab7c59e3a"
-
-[[package]]
 name = "core-foundation-sys"
 version = "0.8.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -772,12 +767,11 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "pchi-constraint-compiler"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "chrono",
  "clap",
- "constraint-theory-core",
  "pchi-schema",
  "primeswarm-pchi",
  "serde",

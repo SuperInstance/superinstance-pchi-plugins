@@ -15,7 +15,7 @@ Try each piece in rehearsal. None of this replaces a hardware interlock, an emer
 ```bash
 git clone https://github.com/SuperInstance/superinstance-pchi-plugins && cd superinstance-pchi-plugins
 cargo install --locked --path pchi-constraint-compiler
-sudo python3 -m venv /opt/pchi-plugins && sudo /opt/pchi-plugins/bin/pip install '.[cudaclaw]'
+sudo python3 -m venv /opt/pchi-plugins && sudo /opt/pchi-plugins/bin/pip install .
 ```
 
 PCHI itself is built from its own repository: `cargo build --release -p primeswarm-pchi -p pchi-studio-api`.

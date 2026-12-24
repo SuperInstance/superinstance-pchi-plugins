@@ -1,0 +1,13 @@
+[package]
+name = "pchi-interop-constraint-theory"
+version = "0.3.0"
+edition = "2021"
+publish = false
+description = "Hands the compiler's problems to constraint-theory-core, and checks that both agree"
+
+# A workspace of its own, so that building the plugins never fetches constraint-theory-core.
+[workspace]
+
+[dependencies]
+constraint-theory-core = { git = "https://github.com/SuperInstance/constraint-theory-core", rev = "8c9ab9a87e744c321b473e567ec6136ab7c59e3a" }
+pchi-constraint-compiler = { path = "../../pchi-constraint-compiler" }

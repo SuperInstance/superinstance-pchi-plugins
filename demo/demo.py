@@ -198,26 +198,24 @@ def main(hold: bool, work: Path) -> None:
     a.start("runtime", BIN / "pchi-studio-api", SHOW, "--governance", a.dir / "runtime-governance", env={"PCHI_EDIT_KEY": OPERATOR_KEY})
     until("the PCHI runtime, which holds the approval gate, is up", lambda: a.http(runtime + "/state", {"X": "y"})[0] == 200)
     env = {"PCHI_MCP_BIN": str(BIN / "pchi-mcp"), "PCHI_EDIT_KEY": OPERATOR_KEY}
-    agent = [SCRIPTS / "pchi-agent-mcp", "--name", "pincher", "--pincher-db", a.dir / "reflexes.db"]
+    agent = [SCRIPTS / "pchi-agent-mcp", "--pincher-db", a.dir / "reflexes.db"]
+    goal = "bring the intro lights in later"
     definition = json.loads(a.http(runtime + "/state", {"X": "y"})[1])["definition"]
     change = ["--scene", "INTRO", "--lane", "lighting", "--cue", "l1", "--at-ms", "2500", "--said", "the haze needs two more seconds to settle"]
-    a.run(*agent, "teach", "bring the intro lights in later", "--agent", "cudaclaw", *change, env=env)
-    vague = a.run(*agent, "run", "do something nice", "--agent", "cudaclaw", env=env, check=False)
-    must(vague.returncode == 3 and json.loads(vague.stdout)["proposed"] is False, "cudaclaw, asked something it was not taught: no proposal")
-    if os.environ.get("PINCHER_BIN"):
-        a.run(*agent, "teach", "bring the intro lights in later", *change, env=env)
-        out = a.run(*agent, "run", "bring the intro lights in later", "--agent", "pincher", env=env).stdout
-    else:
-        print("   (PINCHER_BIN is not set: proposing directly)")
-        out = a.run(*agent, "propose", *change, env=env).stdout
-    made = json.loads(out)
-    must(made["proposed"] is True, f"proposal {made['id']}: {made['changes'][0]}")
+    a.run(*agent, "teach", goal, *change, env=env)
+    vague = a.run(*agent, "run", "do something nice", "--agent", "phrases", env=env, check=False)
+    must(vague.returncode == 3 and json.loads(vague.stdout)["proposed"] is False, "asked something it was not taught: no proposal")
+    made = json.loads(a.run(*agent, "run", "could you bring intro lights in later", env=env).stdout)
+    must(made["proposed"] is True, f"asked in other words, it makes proposal {made['id']}: {made['changes'][0]}")
     waiting = json.loads(a.http(runtime + "/proposals", {"X": "y"})[1])
-    must([(p["status"], p["actor"]) for p in waiting] == [("pending", "agent:pincher")], "it is pending, under the agent's name")
-    second = json.loads(a.run(SCRIPTS / "pchi-agent-mcp", "--name", "cudaclaw", "run", "could you bring intro lights in later", "--agent", "cudaclaw", env=env).stdout)
-    must(second["proposed"] is True, f"cudaclaw, asked in other words, makes the same proposal: number {second['id']}")
+    must([(p["status"], p["actor"]) for p in waiting] == [("pending", "agent:superinstance")], "it is pending, under the agent's name")
+    if os.environ.get("INTEROP"):
+        a.run(*agent, "teach", goal, "--agent", "pincher", *change, env=env)
+        for other in ("cudaclaw", "pincher"):
+            same = json.loads(a.run(*agent, "--name", other, "run", goal, "--agent", other, env=env).stdout)
+            must(same["proposed"] is True, f"{other} in its place makes the same proposal: number {same['id']}")
     must(json.loads(a.http(runtime + "/state", {"X": "y"})[1])["definition"] == definition, "the show is unchanged")
-    code, _ = a.http(f"{runtime}/proposals/{made['id']}/approve", {"X-Pchi-Actor": "agent:pincher", "X-Pchi-Edit-Key": OPERATOR_KEY}, "")
+    code, _ = a.http(f"{runtime}/proposals/{made['id']}/approve", {"X-Pchi-Actor": "agent:superinstance", "X-Pchi-Edit-Key": OPERATOR_KEY}, "")
     must(code == 403, "the runtime refuses the agent's own approval, even with the operator's key")
     print("   It is left waiting: approving it is a person's decision, so the demo does not play that part.")
 
