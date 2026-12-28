@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The PCHI plugins, charted — superinstance-pchi-plugins</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#12181f; --ink:#d6dde5; --muted:#8b98a5; --faint:#5d6a76;
+    --line:#39434e; --rust:#dfa458; --py:#7ba7cc; --pyts:#b093dd; --grey:#98a2ad;
+    --flow:#7d8894; --lineage:#9a7fc0; --shared:#7fae94;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+  header{max-width:1240px;margin:0 auto;padding:28px 24px 4px}
+  h1{font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:.2px}
+  .sub{color:var(--muted);max-width:78ch;margin:0}
+  .sub b{color:var(--ink);font-weight:600}
+  main{max-width:1240px;margin:0 auto;padding:10px 24px 30px;display:flex;gap:18px;align-items:flex-start}
+  #chartwrap{flex:1 1 auto;min-width:0}
+  svg{width:100%;height:auto;display:block}
+  aside{flex:0 0 322px;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+        padding:16px 18px;position:sticky;top:14px}
+  aside h2{font-size:17px;margin:0 0 2px;font-weight:600}
+  aside .kind{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+  aside p{margin:0 0 10px}
+  aside dl{margin:0;font-size:13.5px}
+  aside dt{color:var(--muted);margin-top:9px}
+  aside dd{margin:2px 0 0}
+  aside code, .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:#b9c6d2}
+  aside ul{margin:4px 0 0;padding-left:17px}
+  aside li{margin:2px 0}
+  .hint{color:var(--faint);font-size:13px}
+  footer{max-width:1240px;margin:0 auto;padding:0 24px 34px;color:var(--faint);font-size:13px}
+  footer b{color:var(--muted)}
+  .node{cursor:pointer}
+  .node circle.body{stroke:#0d1117;stroke-width:1.5}
+  .node text{fill:var(--ink);font-size:13.5px;font-weight:600;pointer-events:none}
+  .node .bytes{fill:var(--muted);font-size:10.5px;font-weight:400}
+  .node:focus{outline:none}
+  .node:focus circle.body{stroke:#fff;stroke-width:2}
+  .node.sel circle.body{stroke:#fff;stroke-width:2.2}
+  .edge{fill:none;stroke-width:1.4}
+  .edge.flow{stroke:var(--flow)}
+  .edge.lineage{stroke:var(--lineage);stroke-dasharray:5 4;opacity:.75}
+  .edge.shared{stroke:var(--shared);stroke-dasharray:2 3;opacity:.8}
+  .elabel{fill:var(--muted);font-size:10.8px;paint-order:stroke;stroke:var(--bg);stroke-width:3.5px}
+  svg.dim .edge{opacity:.14}
+  svg.dim .elabel{opacity:.12}
+  svg.dim .node{opacity:.35}
+  svg.dim .edge.lit{opacity:1}
+  svg.dim .elabel.lit{opacity:1}
+  svg.dim .node.lit{opacity:1}
+  .hostrect{fill:#161d26;stroke:#aeb9c4;stroke-width:1.4}
+  .hostsub{fill:#10161d;stroke:var(--line)}
+  .orig text{fill:var(--muted);font-size:12px;font-weight:500}
+  @media (max-width:900px){ main{flex-direction:column} aside{flex:none;width:100%;position:static} }
+</style>
+</head>
+<body>
+<header>
+  <h1>The PCHI plugins, charted</h1>
+  <p class="sub">What each plugin in <b>SuperInstance/superinstance-pchi-plugins</b> does, what it may touch,
+  and what it grew out of — drawn only from that repository's own record (README, <span class="mono">docs/</span>,
+  CHANGELOG, and file sizes), read 2026-12-27. <b>Circle area is proportional to source bytes in this repo</b>
+  (package code only; tests, examples and lockfiles excluded). Colour is the craft: amber Rust, blue Python,
+  violet Python&nbsp;+&nbsp;TypeScript, grey shared/support. Solid lines are working relations with the host;
+  mauve dashes are lineage, checked by <span class="mono">interop/</span>; green dots are the shared keel.
+  This chart does <b>not</b> show runtime behaviour, test results, or the inside of PCHI Studio — that is
+  another project (<span class="mono">vdmo/pchi-studio</span>), drawn here only as the harbour everything plugs into.</p>
+</header>
+<main>
+  <div id="chartwrap">
+    <svg id="chart" viewBox="0 0 1240 830" role="group" aria-label="Map of the PCHI plugin ecosystem"></svg>
+    <noscript><p>The map needs JavaScript. The facts it draws: four plugins (si-pchi, pchi-smartcrdt-bridge,
+    pchi-agent-mcp, pchi-quilt-companion) plug into an unmodified PCHI Studio; pchi-common is their shared
+    Python keel; interop/ links optionally to constraint-theory-core, SmartCRDT, pincher, cudaclaw and
+    quilt-canvas, the projects the plugins grew out of. See the repository README for the same in prose.</p></noscript>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<footer>
+  <b>The record:</b> repository created 2026-12-23, last pushed 2026-12-24 · 17 commits · releases 0.1.0 → 0.3.0
+  (plus unreleased fixes) · the four plugins and their keel total ≈153 KB of source in this repo ·
+  tested against <span class="mono">vdmo/pchi-studio</span> at commit <span class="mono">1299bed</span>.
+  Since 0.3.0 the plugins stand on their own: each carries the small part it needs, and
+  <span class="mono">interop/</span> checks that the built-in still agrees with the original.
+  The repository's own caution stands: this is software on a network — not an emergency stop, not a laser
+  interlock, not a certified safety system, and not yet run on a real show.
+</footer>
+
+<script>
+"use strict";
+/* ---- data: every string below is traceable to a file in the repo (see "prov") ---- */
+const NODES = {
+  host:{x:620,y:352,kind:"host",label:"PCHI STUDIO",sub:"the host — not part of this repo",
+    truth:"The show itself, by other authors: a conductor (primeswarm-pchi) that holds the show state, applies the rules and signs a receipt for every rule that fires; and a Studio runtime (pchi-studio-api) that runs scenes and cues and holds agents' proposals until a person decides. The plugins sit beside both and modify neither.",
+    reads:"—", writes:"—",
+    prov:["docs/architecture.md","docs/compatibility.md — tested at vdmo/pchi-studio commit 1299bed"]},
+  compiler:{x:212,y:168,r:35,color:"var(--rust)",kind:"plugin · Rust",label:"si-pchi",bytes:47330,
+    truth:"Compiles invariants from a TOML spec into PCHI rule files, with its own solver: if two rules lock each other out, compilation fails before the show, not during it. Its preflight sits in the message path and can hold an unsafe message back before the conductor sees it.",
+    reads:"a spec file", writes:"a rule file; forwards messages it does not refuse, byte for byte",
+    prov:["pchi-constraint-compiler/src/ (spec.rs, analyze.rs, emit.rs, preflight.rs)","docs/rules.md","README.md — 'The plugins'"]},
+  bridge:{x:1028,y:168,r:28,color:"var(--py)",kind:"plugin · Python",label:"pchi-smartcrdt-bridge",bytes:28456,
+    truth:"Keeps plan, scene and readiness the same on several conductors through its own replicated log. It never vouches for what it has not heard: a department across a broken link is relayed only while its own conductor reports it alive, so silence never reads as ready.",
+    reads:"GET /state, events", writes:"show_state and heartbeats, as sources named smartcrdt:<node>",
+    prov:["pchi-smartcrdt-bridge/pchi_smartcrdt_bridge/ (log.py the CRDT, mirror.py the decisions, peers.py the links)","docs/bridge.md","docs/architecture.md — 'Decisions worth knowing'"]},
+  adapter:{x:1028,y:548,r:31,color:"var(--py)",kind:"plugin · Python",label:"pchi-agent-mcp",bytes:35490,
+    truth:"Lets agents propose show changes through PCHI's own MCP gate — the proposal waits, with its reason and a rehearsal, and a person approves; the agent cannot. Its witness keeps a second record of the governance chain during the show, and post-show verification finds anything that has gone missing since.",
+    reads:"the Studio runtime, through pchi-mcp", writes:"proposals and draft notes; the witness writes only its own files",
+    prov:["pchi-agent-mcp-adapter/pchi_agent_mcp/ (gate.py, agents.py, witness.py, post_show.py)","docs/agents.md","docs/governance.md"]},
+  companion:{x:212,y:548,r:32,color:"var(--pyts)",kind:"plugin · Python + TypeScript",label:"pchi-quilt-companion",bytes:37763,
+    truth:"The map: a live plan of scenes, gates and the departments they depend on, drawn from the conductor's state, governance export and event feed. It is the one plugin that can only look — it writes nothing.",
+    reads:"GET /state, /governance/export, /ws, events", writes:"nothing",
+    prov:["pchi-quilt-companion/pchi_quilt_companion/server.py","pchi-quilt-companion/web-src/ (TypeScript)","docs/companion.md"]},
+  common:{x:620,y:578,r:13,color:"var(--grey)",kind:"shared keel · Python",label:"pchi-common",bytes:4134,
+    truth:"What every plugin needs to talk to an unmodified conductor, as one small module: PCHI's message shape (snake case, whatever the schema file says), its HTTP routes, its event feed. Verified in the sources: the bridge, the companion and the demo import it; the agent adapter does without it.",
+    reads:"—", writes:"—",
+    prov:["pchi-common/pchi_common/__init__.py — its own docstring"]},
+  interop:{x:620,y:128,r:12,color:"none",kind:"optional links",label:"interop/",bytes:3089,
+    truth:"Optional bridges to the five original projects, with checks that what is built in still agrees with each of them. Nothing outside this folder depends on it, and the main tests check that none of the originals was fetched.",
+    reads:"—", writes:"—",
+    prov:["interop/README.md","interop/check.sh","interop/smartcrdt_port.py","interop/constraint-theory/ (a Rust port)"]},
+  demo:{x:88,y:352,r:22,color:"#6e7a87",kind:"integration demo · Python",label:"demo",bytes:16311,
+    truth:"Two real conductors run a show that goes wrong — an unsafe strobe, a finale nobody is ready for, a cut network cable, a killed bridge, a killed conductor, an agent with an idea — and every step is checked. This is where the plugins are proven together.",
+    reads:"—", writes:"—",
+    prov:["demo/demo.py","run_integration_demo.sh","README.md — 'See it work'"]},
+  ctc:{x:140,y:742,kind:"original · separate repo",label:"constraint-theory-core",
+    truth:"Solves constraints and snaps directions to exact points. On the way, it gained solvers that never call a solvable problem unsolvable (its PR #4) — the version interop/ pins carries the fix.",
+    prov:["README.md — 'Want the tool, not the plugin?'","docs/compatibility.md"]},
+  smartcrdt:{x:390,y:742,kind:"original · separate repo",label:"SmartCRDT",
+    truth:"Keeps copies of data in step without a server. On the way, its ORMap and LWWRegister were made to always converge (its PR #96).",
+    prov:["README.md — 'Want the tool, not the plugin?'","docs/compatibility.md"]},
+  pincher:{x:640,y:742,kind:"original · separate repo",label:"pincher",
+    truth:"Stores, finds and runs reflexes from the command line. The adapter only ever asks it, through its match command (its PR #14) — pincher is never run by a plugin.",
+    prov:["README.md — 'Want the tool, not the plugin?'","CHANGELOG.md — 0.2.0"]},
+  cudaclaw:{x:880,y:742,kind:"original · separate repo",label:"cudaclaw",
+    truth:"Matches a request to something you already know how to do, and declines when the request is unclear. It is one of the agent adapter's backends, beside the built-in phrase matcher.",
+    prov:["README.md — 'Want the tool, not the plugin?'","interop/README.md"]},
+  quiltcanvas:{x:1095,y:742,kind:"original · separate repo",label:"quilt-canvas",
+    truth:"Draws a map of cells and links in a web page. The companion's canvas files are unchanged copies of it; the library form (QuiltView) was factored out on the way (its PR #1).",
+    prov:["README.md — 'Want the tool, not the plugin?'","interop/README.md"]}
+};
+/* edges: [from, to, class, label, labelX, labelY] — relations as stated in the repo's docs */
+const EDGES = [
+  ["compiler","host","flow","compiles rules for the conductor · preflight guards its message path",392,208],
+  ["bridge","host","flow","reads /state · writes show_state + heartbeats",838,208],
+  ["host","bridge","flow","",0,0],
+  ["adapter","host","flow","proposals via pchi-mcp — a person approves · witness + post-show verify both chains",800,492],
+  ["companion","host","flow","reads only: /state, governance, events",398,492],
+  ["demo","host","flow","runs two real conductors through a show that goes wrong",330,336],
+  ["common","bridge","shared","message shape · HTTP · events",806,420],
+  ["common","companion","shared","message shape · HTTP · events",428,600],
+  ["common","demo","shared","",0,0],
+  ["compiler","ctc","lineage","grew out of it — the contradiction search is now built in",128,470],
+  ["bridge","smartcrdt","lineage","grew out of it — the replicated log is now built in",742,470],
+  ["adapter","pincher","lineage","phrase matching stands in for it — asked, never run",872,668],
+  ["adapter","cudaclaw","lineage","an agent backend beside the built-in matcher",1006,648],
+  ["companion","quiltcanvas","lineage","its canvas files are unchanged copies",700,668],
+  ["interop","compiler","lineage","turns a rule problem into constraint-theory-core's own",428,128],
+  ["interop","bridge","lineage","turns a bridge log into SmartCRDT objects",812,128]
+];
+const REL = {}; // node -> set of connected node ids (for hover lighting)
+Object.keys(NODES).forEach(k=>REL[k]=new Set([k]));
+EDGES.forEach(([a,b])=>{REL[a].add(b);REL[b].add(a);});
+
+const svg = document.getElementById("chart");
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag);
+  for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function fmtBytes(b){ return b>=1000 ? (b/1000).toFixed(1).replace(/\.0$/,"")+" KB" : b+" B"; }
+
+/* host drawn first, as a harbour panel */
+const hostG = el("g",{id:"node-host",class:"node","data-id":"host",tabindex:"0",role:"button"},svg);
+el("rect",{x:NODES.host.x-168,y:NODES.host.y-62,width:336,height:124,rx:10,class:"hostrect"},hostG);
+const hr1=el("rect",{x:NODES.host.x-152,y:NODES.host.y-16,width:146,height:58,rx:6,class:"hostsub"},hostG);
+const hr2=el("rect",{x:NODES.host.x+6,y:NODES.host.y-16,width:146,height:58,rx:6,class:"hostsub"},hostG);
+let t=el("text",{x:NODES.host.x,y:NODES.host.y-34,"text-anchor":"middle"},hostG);
+t.textContent="PCHI STUDIO — the host"; t.setAttribute("style","font-size:15px");
+t=el("text",{x:NODES.host.x,y:NODES.host.y+62+16,"text-anchor":"middle",class:"bytes"},hostG);
+t.textContent="vdmo/pchi-studio · not part of this repo · never modified by the plugins";
+t=el("text",{x:NODES.host.x-79,y:NODES.host.y+8,"text-anchor":"middle"},hostG);
+t.textContent="primeswarm-pchi"; t.setAttribute("style","font-size:12.5px;font-weight:500");
+t=el("text",{x:NODES.host.x-79,y:NODES.host.y+26,"text-anchor":"middle",class:"bytes"},hostG);
+t.textContent="the conductor";
+t=el("text",{x:NODES.host.x+79,y:NODES.host.y+8,"text-anchor":"middle"},hostG);
+t.textContent="pchi-studio-api"; t.setAttribute("style","font-size:12.5px;font-weight:500");
+t=el("text",{x:NODES.host.x+79,y:NODES.host.y+26,"text-anchor":"middle",class:"bytes"},hostG);
+t.textContent="the Studio runtime";
+
+/* edges */
+const edgeEls=[], labelEls=[];
+EDGES.forEach(([a,b,cls,label,lx,ly])=>{
+  const A=NODES[a], B=NODES[b];
+  const mx=(A.x+B.x)/2, my=(A.y+B.y)/2 - 26; // gentle bow
+  const p=el("path",{d:`M ${A.x} ${A.y} Q ${mx} ${my} ${B.x} ${B.y}`,class:"edge "+cls,"data-a":a,"data-b":b},svg);
+  edgeEls.push(p);
+  if(label){ const tx=el("text",{x:lx,y:ly,"text-anchor":"middle",class:"elabel","data-a":a,"data-b":b},svg);
+    tx.textContent=label; labelEls.push(tx); }
+});
+
+/* nodes */
+const nodeEls={host:hostG};
+Object.keys(NODES).forEach(id=>{
+  if(id==="host") return;
+  const n=NODES[id];
+  const isOrig = n.kind.startsWith("original");
+  const g=el("g",{id:"node-"+id,class:"node"+(isOrig?" orig":""),"data-id":id,tabindex:"0",role:"button"},svg);
+  nodeEls[id]=g;
+  if(isOrig){
+    el("circle",{cx:n.x,cy:n.y,r:10,class:"body",fill:"#1a212b",stroke:"#5b6672"},g);
+    const tx=el("text",{x:n.x,y:n.y+30,"text-anchor":"middle"},g); tx.textContent=n.label;
+    return;
+  }
+  const c=el("circle",{cx:n.x,cy:n.y,r:n.r,class:"body"},g);
+  if(n.color==="none"){ c.setAttribute("fill","#12181f"); c.setAttribute("stroke","var(--grey)"); c.setAttribute("stroke-dasharray","4 3"); }
+  else c.setAttribute("fill",n.color);
+  c.setAttribute("fill-opacity", id==="demo" ? ".55" : ".88");
+  const above = n.y < 300;
+  const tx=el("text",{x:n.x,y: above? n.y-n.r-22 : n.y+n.r+20,"text-anchor":"middle"},g);
+  tx.textContent=n.label;
+  const bx=el("text",{x:n.x,y: above? n.y-n.r-8 : n.y+n.r+34,"text-anchor":"middle",class:"bytes"},g);
+  bx.textContent=fmtBytes(n.bytes)+" of source";
+});
+/* region captions */
+[["THE ORIGINALS — separate repos; the plugins grew out of them and now stand alone",620,700],
+ ["every plugin can stop without stopping the show",620,806]].forEach(([s,x,y])=>{
+  const tx=el("text",{x:x,y:y,"text-anchor":"middle"},svg);
+  tx.textContent=s; tx.setAttribute("style","fill:var(--faint);font-size:12px;letter-spacing:.04em");
+});
+
+/* ---- panel + interaction ---- */
+const panel=document.getElementById("panel");
+function relations(id){
+  const out=[];
+  EDGES.forEach(([a,b,cls,label])=>{ if(!label) return;
+    if(a===id) out.push(["→ "+NODES[b].label, label]);
+    if(b===id) out.push(["← "+NODES[a].label, label]); });
+  return out;
+}
+function show(id){
+  const n=NODES[id];
+  document.querySelectorAll(".node.sel").forEach(e=>e.classList.remove("sel"));
+  nodeEls[id].classList.add("sel");
+  let h=`<h2>${n.label}</h2><div class="kind">${n.kind}${n.sub?" · "+n.sub:""}</div><p>${n.truth}</p><dl>`;
+  if(n.bytes) h+=`<dt>Size in this repo</dt><dd>${fmtBytes(n.bytes)} of package source — the circle's area</dd>`;
+  if(n.reads && n.reads!=="—") h+=`<dt>Reads</dt><dd>${n.reads}</dd>`;
+  if(n.writes && n.writes!=="—") h+=`<dt>Writes</dt><dd>${n.writes}</dd>`;
+  const rel=relations(id);
+  if(rel.length){ h+=`<dt>Relations on this chart</dt><dd><ul>`+
+    rel.map(([w,l])=>`<li><b>${w}</b> — ${l}</li>`).join("")+`</ul></dd>`; }
+  h+=`<dt>Provenance</dt><dd>${n.prov.map(p=>`<code>${p}</code>`).join("<br>")}</dd></dl>`;
+  panel.innerHTML=h;
+}
+function light(id,on){
+  svg.classList.toggle("dim",on);
+  if(!on){ edgeEls.forEach(e=>e.classList.remove("lit")); labelEls.forEach(e=>e.classList.remove("lit"));
+           Object.values(nodeEls).forEach(e=>e.classList.remove("lit")); return; }
+  const set=REL[id];
+  edgeEls.forEach(e=>{ if(set.has(e.dataset.a)&&set.has(e.dataset.b)&&(e.dataset.a===id||e.dataset.b===id)) e.classList.add("lit"); });
+  labelEls.forEach(e=>{ if(e.dataset.a===id||e.dataset.b===id) e.classList.add("lit"); });
+  Object.keys(nodeEls).forEach(k=>{ if(set.has(k)) nodeEls[k].classList.add("lit"); });
+}
+Object.keys(nodeEls).forEach(id=>{
+  const g=nodeEls[id];
+  g.addEventListener("click",()=>show(id));
+  g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); show(id);} });
+  g.addEventListener("mouseenter",()=>light(id,true));
+  g.addEventListener("mouseleave",()=>light(id,false));
+  g.addEventListener("focus",()=>light(id,true));
+  g.addEventListener("blur",()=>light(id,false));
+});
+show("companion"); // open on the map itself — the plugin whose whole job is this view
+</script>
+</body>
+</html>
